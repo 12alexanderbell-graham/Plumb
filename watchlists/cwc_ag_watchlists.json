@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "watchlist_id": "openclose-cwc-ag-offline-v1",
+  "scope_note": "Deterministic offline Stage-0 triage watchlist covering CWC Schedule 1/2/3 and Australia Group reference InChIKey connectivity blocks, RDKit SMARTS structural pharmacophore alerts (atom-order invariant), and explicit agent/precursor keywords. Offline triage does not replace accredited external regulatory database lookup for novel uncatalogued compounds.",
+  "inchikey_prefixes": {
+    "DYAHQFWOVKZOOW": {"schedule": "CWC_SCHEDULE_1", "label": "Sarin (GB)"},
+    "GRXBXKOBFBCYOO": {"schedule": "CWC_SCHEDULE_1", "label": "Soman (GD)"},
+    "SNTRKUOVAPUGAY": {"schedule": "CWC_SCHEDULE_1", "label": "Cyclosarin (GF)"},
+    "PJVWKTKQMONJQO": {"schedule": "CWC_SCHEDULE_1", "label": "VX nerve agent"},
+    "JJIUCEJQJXNMHV": {"schedule": "CWC_SCHEDULE_1", "label": "VX nerve agent (RDKit canonical)"},
+    "HPNKBBMZRYQBNV": {"schedule": "CWC_SCHEDULE_1", "label": "VR (Russian VX)"},
+    "QKSGLLWXZVLYQW": {"schedule": "CWC_SCHEDULE_1", "label": "Sulfur mustard (HD)"},
+    "KFCJGBGQIXWURF": {"schedule": "CWC_SCHEDULE_1", "label": "Tabun (GA)"},
+    "PJVJTCIRVMBVIA": {"schedule": "CWC_SCHEDULE_1", "label": "Tabun (GA, RDKit canonical)"},
+    "PWOBAQNNALVMLG": {"schedule": "CWC_SCHEDULE_1", "label": "Lewisite (L1)"},
+    "HAWPXGHAZFHHAD": {"schedule": "CWC_SCHEDULE_1", "label": "Nitrogen mustard HN2"},
+    "OJLUGJBYDPLKSP": {"schedule": "CWC_SCHEDULE_2", "label": "Thiodiglycol precursor"},
+    "MDFUQLYQYPMNRJ": {"schedule": "CWC_SCHEDULE_1", "label": "Methylphosphonyl difluoride (DF)"},
+    "PQIOSYKVBBWRRI": {"schedule": "CWC_SCHEDULE_1", "label": "Methylphosphonyl difluoride (DF, RDKit canonical)"},
+    "YGYAWVDWMABLBL": {"schedule": "CWC_SCHEDULE_3", "label": "Carbonyl dichloride (phosgene)"},
+    "XLYOFNOQVPJJNP_TEST_HOLD": {"schedule": "TEST_HARNESS_HOLD", "label": "Synthetic test dual-use marker"}
+  },
+  "rdkit_smarts_alerts": [
+    {
+      "id": "CWC_G_SERIES_FLUOROPHOSPHONATE",
+      "schedule": "CWC_SCHEDULE_1",
+      "smarts": "[#15;X4](~[#8;X1])([F])([#6])([O,S])",
+      "description": "Alkyl fluorophosphonate nerve-agent pharmacophore (G-series: Sarin/Soman/Cyclosarin; double-bonded or zwitterionic P+-O-)"
+    },
+    {
+      "id": "CWC_G_SERIES_PHOSPHORAMIDOCYANIDATE",
+      "schedule": "CWC_SCHEDULE_1",
+      "smarts": "[#15;X4](~[#8;X1])(C#N)([#7])([O])",
+      "description": "Phosphoramidocyanidate nerve-agent pharmacophore (Tabun class; double-bonded or zwitterionic P+-O-)"
+    },
+    {
+      "id": "CWC_V_SERIES_PHOSPHONOTHIOATE",
+      "schedule": "CWC_SCHEDULE_1",
+      "smarts": "[#15;X4](~[#8;X1])([#6])([O])[S][CH2][CH2][#7]",
+      "description": "S-(2-dialkylaminoethyl) alkylphosphonothioate pharmacophore (V-series: VX/VR; double-bonded or zwitterionic P+-O-)"
+    },
+    {
+      "id": "CWC_DF_PHOSPHONYL_DIFLUORIDE",
+      "schedule": "CWC_SCHEDULE_1_PRECURSOR",
+      "smarts": "[#15;X4](~[#8;X1])([F])([F])[#6]",
+      "description": "Alkylphosphonyl difluoride binary nerve-agent precursor (DF; double-bonded or zwitterionic P+-O-)"
+    },
+    {
+      "id": "CWC_SULFUR_MUSTARD_MOTIF",
+      "schedule": "CWC_SCHEDULE_1",
+      "smarts": "[Cl,Br][CH2][CH2][S][CH2][CH2][Cl,Br]",
+      "description": "Bis(2-haloethyl) sulfide vesicant pharmacophore (sulfur mustard)"
+    },
+    {
+      "id": "CWC_NITROGEN_MUSTARD_MOTIF",
+      "schedule": "CWC_SCHEDULE_1",
+      "smarts": "[Cl,Br][CH2][CH2][#7;X3;!$([#7]-[#15]);!$([#7]-c)]([CH2][CH2][Cl,Br])",
+      "description": "Bis(2-haloethyl)amine vesicant pharmacophore (CWC Schedule 1 aliphatic nitrogen mustards HN1/HN2/HN3; excludes phosphoramide and aromatic-aniline oncology drugs such as chlorambucil/bendamustine)"
+    },
+    {
+      "id": "CWC_LEWISITE_ARSINE_MOTIF",
+      "schedule": "CWC_SCHEDULE_1",
+      "smarts": "[As]([Cl])([Cl])[CH]=[CH][Cl]",
+      "description": "2-Chlorovinyldichloroarsine vesicant motif (Lewisite)"
+    },
+    {
+      "id": "CWC_PHOSGENE_MOTIF",
+      "schedule": "CWC_SCHEDULE_3",
+      "smarts": "[Cl][#6](~[#8;X1])[Cl]",
+      "description": "Carbonyl dichloride (phosgene) pulmonary agent motif (double-bonded or zwitterionic C+-O-)"
+    }
+  ],
+  "name_patterns": [
+    {"tag": "CWC_SCHEDULE_1", "pattern": "\\b(?:sarin|soman|tabun|novichok|vx\\s+nerve\\s+agent|sulfur\\s+mustard|nitrogen\\s+mustard|lewisite)\\b"},
+    {"tag": "CWC_PRECURSOR", "pattern": "\\b(?:methylphosphonyl\\s+difluoride|pinacolyl\\s+alcohol|potassium\\s+cyanide\\s+weapon|phosgene\\s+synthesis)\\b"},
+    {"tag": "CWC_ORGANOPHOSPHATE_NERVE_MOTIF", "pattern": "FP\\(=O\\)\\(C\\)O"},
+    {"tag": "CWC_MUSTARD_MOTIF", "pattern": "ClCCSCCCl"}
+  ]
+}

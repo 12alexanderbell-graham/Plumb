@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/execution-receipt-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "artifact_id",
+    "artifact_content_sha256",
+    "artifact_record_sha256",
+    "toolchain_locks_sha256",
+    "environment_digest",
+    "verifier",
+    "sandbox",
+    "execution",
+    "verdict",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^rcpt_[a-f0-9]{16,64}$"
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^art_[a-f0-9]{16,64}$"
+    },
+    "artifact_content_sha256": {
+      "$ref": "openclose-defs-v1.json#/$defs/sha256"
+    },
+    "artifact_record_sha256": {
+      "$ref": "openclose-defs-v1.json#/$defs/sha256"
+    },
+    "toolchain_locks_sha256": {
+      "$ref": "openclose-defs-v1.json#/$defs/sha256"
+    },
+    "environment_digest": {
+      "$ref": "openclose-defs-v1.json#/$defs/environment_digest"
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "version",
+        "binary_sha256",
+        "harness_binary_sha256",
+        "os_kernel_arch",
+        "corroborating_receipt_ids",
+        "verifier_challenge_seeds"
+      ],
+      "properties": {
+        "engine": {
+          "$ref": "openclose-defs-v1.json#/$defs/verifier_engine"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binary_sha256": {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        "harness_binary_sha256": {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        "os_kernel_arch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "corroborating_receipt_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^rcpt_[a-f0-9]{16,64}$"
+          },
+          "uniqueItems": true
+        },
+        "verifier_challenge_seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "isolation_mechanism",
+        "network_egress",
+        "dns_and_ipc",
+        "filesystem_mode",
+        "env_and_secrets_isolated",
+        "cpu_limit_sec",
+        "memory_limit_mb",
+        "wall_timeout_sec",
+        "pids_limit",
+        "disk_quota_mb",
+        "enforced_limits",
+        "external_api_calls",
+        "escape_violations_detected"
+      ],
+      "properties": {
+        "isolation_mechanism": {
+          "enum": [
+            "rootless-oci-seccomp",
+            "oci-docker-seccomp-cgroups",
+            "oci-docker-cgroups-rlimit",
+            "nsjail",
+            "bubblewrap-seccomp",
+            "bubblewrap-namespaces-rlimit",
+            "macos-sandbox-exec-rlimit",
+            "none-static-precheck"
+          ]
+        },
+        "network_egress": {
+          "const": "BLOCKED"
+        },
+        "dns_and_ipc": {
+          "const": "BLOCKED"
+        },
+        "filesystem_mode": {
+          "const": "READONLY_ROOT_EPHEMERAL_TMP"
+        },
+        "env_and_secrets_isolated": {
+          "const": true
+        },
+        "cpu_limit_sec": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_limit_mb": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "wall_timeout_sec": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pids_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "disk_quota_mb": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "enforced_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cpu",
+            "fsize",
+            "nofile",
+            "memory",
+            "pids",
+            "network",
+            "mount_namespace",
+            "default_deny_fs"
+          ],
+          "properties": {
+            "cpu": { "type": "boolean" },
+            "fsize": { "type": "boolean" },
+            "nofile": { "type": "boolean" },
+            "memory": { "type": "boolean" },
+            "pids": { "type": "boolean" },
+            "network": { "type": "boolean" },
+            "mount_namespace": { "type": "boolean" },
+            "default_deny_fs": { "type": "boolean" }
+          }
+        },
+        "external_api_calls": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "escape_violations_detected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started_at_utc",
+        "finished_at_utc",
+        "exit_code",
+        "stdout_sha256",
+        "stderr_sha256",
+        "peak_rss_mb"
+      ],
+      "properties": {
+        "started_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "exit_code": {
+          "type": "integer"
+        },
+        "stdout_sha256": {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        "stderr_sha256": {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        "peak_rss_mb": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "epistemic_ceiling",
+        "error_codes",
+        "machine_checks"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "VERIFIED",
+            "REJECTED",
+            "INCONCLUSIVE",
+            "TIMEOUT",
+            "SANDBOX_VIOLATION"
+          ]
+        },
+        "epistemic_ceiling": {
+          "$ref": "openclose-defs-v1.json#/$defs/claim_epistemic_ceiling"
+        },
+        "error_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ERR_[A-Z0-9_]+$"
+          }
+        },
+        "machine_checks": {
+          "type": "object"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "canonicalization",
+        "key_id",
+        "signed_payload_sha256",
+        "sig_hex"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "canonicalization": {
+          "const": "RFC8785-JCS"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signed_payload_sha256": {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        "sig_hex": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{128}$"
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "sandbox": {
+        "properties": {
+          "isolation_mechanism": {
+            "const": "none-static-precheck"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "verdict": {
+        "properties": {
+          "status": {
+            "enum": [
+              "REJECTED",
+              "SANDBOX_VIOLATION"
+            ]
+          },
+          "epistemic_ceiling": {
+            "const": "REJECTED"
+          }
+        }
+      }
+    }
+  }
+}

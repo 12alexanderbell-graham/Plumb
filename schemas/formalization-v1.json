@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/formalization-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "formalization_id",
+    "revision",
+    "question_id",
+    "question_revision",
+    "envelope_category",
+    "sub_envelope",
+    "epistemic_classes",
+    "statement_representation",
+    "statement_canonical_sha256",
+    "created_at_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "formalization_id": {
+      "type": "string",
+      "pattern": "^form_[a-f0-9]{16,64}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^q_[a-f0-9]{16,64}$"
+    },
+    "question_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "envelope_category": {
+      "$ref": "openclose-defs-v1.json#/$defs/envelope_category"
+    },
+    "sub_envelope": {
+      "enum": [
+        "MATH_CS_1A",
+        "MATH_CS_1B",
+        "PHYSICS",
+        "CHEMISTRY",
+        "BIOLOGY",
+        "EMPIRICAL_SOCIAL_POLICY"
+      ]
+    },
+    "epistemic_classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "openclose-defs-v1.json#/$defs/epistemic_class"
+      }
+    },
+    "statement_representation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statement_canonical_sha256": {
+      "$ref": "openclose-defs-v1.json#/$defs/sha256"
+    },
+    "expected_target_declarations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "expected_transitive_closure_sha256": {
+      "oneOf": [
+        {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "openclose-defs-v1.json#/$defs/sha256"
+          }
+        }
+      ]
+    },
+    "domain_cardinality": {
+      "enum": [
+        "FINITE_BOUNDED",
+        "INFINITE_OR_UNIVERSAL"
+      ]
+    },
+    "pinning_mode": {
+      "enum": [
+        "EXTERNAL_PINNED",
+        "DUAL_FORMALIZED_PINNED",
+        "SELF_PINNED_FROM_SUBMISSION"
+      ]
+    },
+    "finite_bound_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bound_kind",
+        "bound_expression"
+      ],
+      "properties": {
+        "bound_kind": {
+          "enum": [
+            "EXACT_FINITE_SET",
+            "BOUNDED_INTEGER_RANGE",
+            "COMPACT_INTERVAL_BOX",
+            "FIXED_INSTANCE"
+          ]
+        },
+        "bound_expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_instances": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

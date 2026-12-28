@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/domain-math-1a-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prover",
+    "requested_axiom_profile",
+    "target_declarations",
+    "non_vacuity_witnesses",
+    "necessity_witnesses",
+    "build_config_kind"
+  ],
+  "properties": {
+    "prover": {
+      "enum": [
+        "lean4",
+        "rocq",
+        "isabelle",
+        "metamath",
+        "agda"
+      ]
+    },
+    "requested_axiom_profile": {
+      "enum": [
+        "STANDARD_CLASSICAL",
+        "CONSTRUCTIVE",
+        "QUESTION_EXPLICIT_CUSTOM"
+      ]
+    },
+    "build_config_kind": {
+      "const": "DECLARATIVE_LOCKED_TOML_ONLY"
+    },
+    "target_declarations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fully_qualified_name",
+          "declaration_role"
+        ],
+        "properties": {
+          "fully_qualified_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "declaration_role": {
+            "enum": [
+              "MAIN_CLAIM",
+              "IMPOSSIBILITY_REFUTATION",
+              "COUNTEREXAMPLE",
+              "DEFINITION_PIN",
+              "HELPER_SUBLEMMA"
+            ]
+          }
+        }
+      }
+    },
+    "non_vacuity_witnesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_declaration",
+          "witness_declaration"
+        ],
+        "properties": {
+          "target_declaration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "witness_declaration": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "necessity_witnesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_declaration",
+          "hypothesis_index",
+          "kind",
+          "witness_declaration"
+        ],
+        "properties": {
+          "target_declaration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hypothesis_index": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "NEEDED_COUNTERMODEL",
+              "REDUNDANT_DROPPED",
+              "PART_NEEDED",
+              "PART_REDUNDANT"
+            ]
+          },
+          "witness_declaration": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

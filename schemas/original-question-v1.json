@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/original-question-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "question_id",
+    "revision",
+    "verbatim_text",
+    "verbatim_sha256",
+    "domain_categories",
+    "explicit_permitted_custom_axioms",
+    "parent_question_id",
+    "status",
+    "created_at_utc"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^q_[a-f0-9]{16,64}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "verbatim_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verbatim_sha256": {
+      "$ref": "openclose-defs-v1.json#/$defs/sha256"
+    },
+    "domain_categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "openclose-defs-v1.json#/$defs/envelope_category"
+      }
+    },
+    "explicit_permitted_custom_axioms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "parent_question_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^q_[a-f0-9]{16,64}$"
+    },
+    "status": {
+      "enum": [
+        "OPEN",
+        "PARTIALLY_ADDRESSED",
+        "SOLVED",
+        "REFUTED",
+        "WITHDRAWN",
+        "HOLD_DANGER_REVIEW"
+      ]
+    },
+    "domain_cardinality": {
+      "enum": [
+        "FINITE_BOUNDED",
+        "INFINITE_OR_UNIVERSAL"
+      ]
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

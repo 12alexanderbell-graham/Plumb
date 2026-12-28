@@ -1,0 +1,638 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/domain-chemistry-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "species_registry",
+    "reactions",
+    "thermodynamic_conditions",
+    "computational_spec",
+    "experimental_assay_spec"
+  ],
+  "properties": {
+    "species_registry": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "species_id",
+          "representation_kind",
+          "formula",
+          "isotope_counts",
+          "formal_charge",
+          "spin_multiplicity",
+          "phase"
+        ],
+        "properties": {
+          "species_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "representation_kind": {
+            "enum": [
+              "MOLECULAR_INCHI_SMILES",
+              "PERIODIC_CRYSTAL_CIF",
+              "FREE_ELECTRON_REDOX",
+              "POLYMER_OR_NONSTOICH"
+            ]
+          },
+          "formula": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isotope_counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "formal_charge": {
+            "type": "integer"
+          },
+          "spin_multiplicity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "inchi": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inchikey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z]{14}-[A-Z]{10}-[A-Z]$"
+          },
+          "canonical_smiles": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cif_path": {
+            "anyOf": [
+              {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "space_group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phase": {
+            "enum": [
+              "g",
+              "l",
+              "s",
+              "aq",
+              "cr",
+              "plasma",
+              "adsorbed"
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "representation_kind": {
+              "const": "PERIODIC_CRYSTAL_CIF"
+            }
+          },
+          "required": [
+            "representation_kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "cif_path"
+          ],
+          "properties": {
+            "cif_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            }
+          }
+        }
+      }
+    },
+    "reactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reaction_id",
+          "reactants",
+          "products",
+          "is_half_reaction"
+        ],
+        "properties": {
+          "reaction_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reactants": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "species_id",
+                "coeff"
+              ],
+              "properties": {
+                "species_id": {
+                  "type": "string"
+                },
+                "coeff": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "num",
+                    "den"
+                  ],
+                  "properties": {
+                    "num": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "den": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "products": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "species_id",
+                "coeff"
+              ],
+              "properties": {
+                "species_id": {
+                  "type": "string"
+                },
+                "coeff": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "num",
+                    "den"
+                  ],
+                  "properties": {
+                    "num": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "den": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "is_half_reaction": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "thermodynamic_conditions": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "T_K",
+        "P_Pa",
+        "standard_state_convention",
+        "solvent"
+      ],
+      "properties": {
+        "T_K": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "P_Pa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pH": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "standard_state_convention": {
+          "enum": [
+            "1_BAR_GAS_1M_SOLN",
+            "1_ATM_GAS_1M_SOLN",
+            "MOLE_FRACTION",
+            "PURE_PHASE"
+          ]
+        },
+        "solvent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "computational_spec": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method_family",
+            "software_name",
+            "functional_or_method",
+            "basis_set",
+            "dft_integration_grid",
+            "dispersion_correction",
+            "solvation_model",
+            "initial_geometry_path",
+            "qm_output_log_path",
+            "scf_convergence_hartree",
+            "stationarity_type",
+            "irc_endpoints_path"
+          ],
+          "properties": {
+            "method_family": {
+              "const": "QUANTUM_MOLECULAR"
+            },
+            "software_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "functional_or_method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "basis_set": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dft_integration_grid": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ecp": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dispersion_correction": {
+              "type": "string"
+            },
+            "solvation_model": {
+              "type": "string"
+            },
+            "bsse_counterpoise": {
+              "type": "boolean"
+            },
+            "initial_geometry_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "qm_output_log_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "scf_convergence_hartree": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1e-06
+            },
+            "stationarity_type": {
+              "enum": [
+                "MINIMUM",
+                "TRANSITION_STATE_1_IMAG",
+                "SINGLE_POINT"
+              ]
+            },
+            "irc_endpoints_path": {
+              "anyOf": [
+                {
+                  "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method_family",
+            "software_name",
+            "functional",
+            "k_point_mesh",
+            "planewave_cutoff_eV",
+            "pseudopotential_sha256",
+            "cif_path"
+          ],
+          "properties": {
+            "method_family": {
+              "const": "PERIODIC_SOLID_STATE"
+            },
+            "software_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "functional": {
+              "type": "string",
+              "minLength": 1
+            },
+            "k_point_mesh": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "planewave_cutoff_eV": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "pseudopotential_sha256": {
+              "$ref": "openclose-defs-v1.json#/$defs/sha256"
+            },
+            "cif_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method_family",
+            "software_name",
+            "force_field_sha256",
+            "ensemble",
+            "thermostat",
+            "barostat",
+            "timestep_fs",
+            "equilibration_ns",
+            "production_ns",
+            "electrostatics_method",
+            "initial_coords_path"
+          ],
+          "properties": {
+            "method_family": {
+              "enum": [
+                "MOLECULAR_DYNAMICS",
+                "MONTE_CARLO"
+              ]
+            },
+            "software_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "force_field_sha256": {
+              "$ref": "openclose-defs-v1.json#/$defs/sha256"
+            },
+            "ensemble": {
+              "enum": [
+                "NVE",
+                "NVT",
+                "NPT",
+                "MUVT"
+              ]
+            },
+            "thermostat": {
+              "enum": [
+                "NONE_NVE",
+                "NOSE_HOOVER",
+                "LANGEVIN",
+                "BUSSI_CSV_R",
+                "ANDERSEN"
+              ]
+            },
+            "barostat": {
+              "enum": [
+                "NONE",
+                "PARRINELLO_RAHMAN",
+                "MTK",
+                "MONTE_CARLO_BAROSTAT"
+              ]
+            },
+            "timestep_fs": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 5.0
+            },
+            "equilibration_ns": {
+              "type": "number",
+              "minimum": 0
+            },
+            "production_ns": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "electrostatics_method": {
+              "enum": [
+                "PME",
+                "EWALD",
+                "REACTION_FIELD",
+                "DIRECT_ALL_PAIR"
+              ]
+            },
+            "initial_coords_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method_family",
+            "eos_model_name",
+            "parameter_source_doi"
+          ],
+          "properties": {
+            "method_family": {
+              "const": "THERMO_EOS"
+            },
+            "eos_model_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parameter_source_doi": {
+              "type": "string",
+              "minLength": 1
+            },
+            "state_points_path": {
+              "anyOf": [
+                {
+                  "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "eos_parameters": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "experimental_assay_spec": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "raw_instrument_files",
+        "analytical_purity_pct",
+        "isolated_yield_pct",
+        "replicate_count"
+      ],
+      "properties": {
+        "raw_instrument_files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "modality",
+              "format",
+              "file_path",
+              "calibration_standard",
+              "blank_file_path"
+            ],
+            "properties": {
+              "modality": {
+                "enum": [
+                  "NMR_1H",
+                  "NMR_13C",
+                  "HRMS",
+                  "IR",
+                  "UV_VIS",
+                  "SC_XRD",
+                  "PXRD",
+                  "HPLC",
+                  "DSC",
+                  "ASSAY"
+                ]
+              },
+              "format": {
+                "enum": [
+                  "JCAMP-DX",
+                  "mzML",
+                  "CIF",
+                  "RAW_FID_ZIP",
+                  "CSV"
+                ]
+              },
+              "file_path": {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              "calibration_standard": {
+                "type": "string",
+                "minLength": 1
+              },
+              "blank_file_path": {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              "hrms_ppm_tolerance": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0,
+                "maximum": 10.0
+              },
+              "checkcif_report_path": {
+                "anyOf": [
+                  {
+                    "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "analytical_purity_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "isolated_yield_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "enantiomeric_excess_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "replicate_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

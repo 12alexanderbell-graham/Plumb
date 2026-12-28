@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/domain-math-1b-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_polarity",
+    "certificate_format",
+    "problem_instance_path",
+    "certificate_path",
+    "encoder_provenance",
+    "domain_spec",
+    "exact_arithmetic_mode"
+  ],
+  "properties": {
+    "claim_polarity": {
+      "enum": [
+        "UNSAT_VALIDITY",
+        "SAT_EXISTENCE",
+        "EXACT_ALGEBRAIC_IDENTITY",
+        "RIGOROUS_INTERVAL_BOUND"
+      ]
+    },
+    "certificate_format": {
+      "enum": [
+        "DRAT",
+        "LRAT",
+        "FRAT",
+        "ALETHE",
+        "LFSC",
+        "SAT_ASSIGNMENT_WITNESS",
+        "EXACT_SOS_LDLT_CERT",
+        "INTERVAL_ARB_CERT",
+        "EXACT_RATIONAL_MATRIX",
+        "CAS_EXACT_WITNESS"
+      ]
+    },
+    "problem_instance_path": {
+      "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+    },
+    "certificate_path": {
+      "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+    },
+    "encoder_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "encoder_code_path"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "VERIFIED_EXTRACTOR",
+            "DUAL_INDEPENDENT_ENCODER"
+          ]
+        },
+        "encoder_code_path": {
+          "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+        },
+        "second_encoder_code_path": {
+          "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+        }
+      }
+    },
+    "domain_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "domain_expression"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "FINITE_ENUMERABLE",
+            "INFINITE_SYMBOLIC"
+          ]
+        },
+        "domain_expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finite_bounds": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "number",
+              "string"
+            ]
+          }
+        },
+        "bridge_formalization_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^form_[a-f0-9]{16,64}$"
+        },
+        "bridge_artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^art_[a-f0-9]{16,64}$"
+        }
+      }
+    },
+    "exact_arithmetic_mode": {
+      "enum": [
+        "EXACT_INTEGER",
+        "EXACT_RATIONAL",
+        "EXACT_ALGEBRAIC_NUMBER",
+        "RIGOROUS_BALL_INTERVAL_MPFI_ARB"
+      ]
+    }
+  }
+}

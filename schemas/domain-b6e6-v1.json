@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/domain-b6e6-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "inquiry_subdomain",
+    "layer_a_primary_measurements",
+    "layer_b_analysis_branch",
+    "layer_c_normative_declaration",
+    "coi_and_funding_disclosure"
+  ],
+  "properties": {
+    "inquiry_subdomain": {
+      "enum": [
+        "ENGINEERING",
+        "ECONOMICS",
+        "POLITICAL_SCIENCE",
+        "SOCIOLOGY",
+        "PUBLIC_POLICY",
+        "EPIDEMIOLOGY_POLICY",
+        "OTHER_EMPIRICAL"
+      ]
+    },
+    "layer_a_primary_measurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "datasets"
+      ],
+      "properties": {
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dataset_id",
+              "source_uri_or_doi",
+              "raw_bytes_path",
+              "etl_script_path",
+              "analysis_table_path",
+              "sampling_frame",
+              "measurement_instrument_and_error"
+            ],
+            "properties": {
+              "dataset_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.\\-:/]+$"
+              },
+              "source_uri_or_doi": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_bytes_path": {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              "etl_script_path": {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              "analysis_table_path": {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              "sampling_frame": {
+                "type": "string",
+                "minLength": 10
+              },
+              "measurement_instrument_and_error": {
+                "type": "string",
+                "minLength": 5
+              }
+            }
+          }
+        }
+      }
+    },
+    "layer_b_analysis_branch": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "branch_kind",
+            "weighting_and_nonresponse_script_path",
+            "external_validity_bounds"
+          ],
+          "properties": {
+            "branch_kind": {
+              "const": "DESCRIPTIVE_SURVEY_MEASUREMENT"
+            },
+            "weighting_and_nonresponse_script_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "external_validity_bounds": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "branch_kind",
+            "estimand",
+            "identification_strategy",
+            "causal_dag_or_equations_path",
+            "untestable_identifying_assumptions",
+            "inference_clustering_unit",
+            "design_diagnostics_script_path",
+            "sensitivity_method",
+            "multiverse_script_path",
+            "external_validity_bounds",
+            "lucas_goodhart_regime_shift_note"
+          ],
+          "properties": {
+            "branch_kind": {
+              "const": "CAUSAL_IDENTIFICATION"
+            },
+            "estimand": {
+              "enum": [
+                "ATE",
+                "ATT",
+                "LATE",
+                "ITT",
+                "STRUCTURAL_ELASTICITY"
+              ]
+            },
+            "identification_strategy": {
+              "enum": [
+                "RCT",
+                "DIFF_IN_DIFF_STAGGERED",
+                "IV",
+                "RDD",
+                "SYNTHETIC_CONTROL",
+                "STRUCTURAL_MODEL"
+              ]
+            },
+            "causal_dag_or_equations_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "untestable_identifying_assumptions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "name",
+                  "statement",
+                  "plausibility_threats"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_.\\-:/]+$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "statement": {
+                    "type": "string",
+                    "minLength": 10
+                  },
+                  "plausibility_threats": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "inference_clustering_unit": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Required cluster/spatial/serial SE unit or randomization-inference design"
+            },
+            "design_diagnostics_script_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path",
+              "description": "IV effective F + Anderson-Rubin CI; staggered-DiD Callaway-Sant'Anna/Sun-Abraham/Bacon weights; RDD McCrary/CJM + donut; RCT Lee/Manski attrition bounds"
+            },
+            "sensitivity_method": {
+              "enum": [
+                "OSTER_DELTA",
+                "CINELLI_HAZLETT_RV",
+                "ROSENBAUM_GAMMA",
+                "RAMBACHAN_ROTH_HONEST_DID",
+                "MANSKI_PARTIAL_ID"
+              ]
+            },
+            "multiverse_script_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "external_validity_bounds": {
+              "type": "string",
+              "minLength": 10
+            },
+            "lucas_goodhart_regime_shift_note": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "branch_kind",
+            "qualification_tier",
+            "bom_and_firmware_manifest_path",
+            "fmea_or_fault_tree_path",
+            "calibration_certificates_path",
+            "gum_uncertainty_script_path",
+            "operating_envelope_bounds",
+            "safety_margin_script_path"
+          ],
+          "properties": {
+            "branch_kind": {
+              "const": "ENGINEERING_RELIABILITY_QUALIFICATION"
+            },
+            "qualification_tier": {
+              "enum": [
+                "SIMULATION_ONLY",
+                "COMPONENT_BENCH",
+                "INTEGRATED_SYSTEM_BENCH",
+                "FIELD_OPERATIONAL"
+              ]
+            },
+            "bom_and_firmware_manifest_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "fmea_or_fault_tree_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "calibration_certificates_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "gum_uncertainty_script_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "operating_envelope_bounds": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "string",
+                  "integer",
+                  "boolean"
+                ]
+              }
+            },
+            "safety_margin_script_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            }
+          }
+        }
+      ]
+    },
+    "layer_c_normative_declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declares_normative_premises",
+        "policy_recommendation_made",
+        "explicit_value_premises",
+        "policy_alternatives_compared",
+        "value_flip_sensitivity_script_path"
+      ],
+      "properties": {
+        "declares_normative_premises": {
+          "type": "boolean"
+        },
+        "policy_recommendation_made": {
+          "type": "boolean"
+        },
+        "explicit_value_premises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value_id",
+              "dimension",
+              "statement"
+            ],
+            "properties": {
+              "value_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.\\-:/]+$"
+              },
+              "dimension": {
+                "enum": [
+                  "SOCIAL_WELFARE_WEIGHTS",
+                  "DISCOUNT_RATE",
+                  "RISK_TOLERANCE",
+                  "EQUITY_PRIORITY",
+                  "RIGHTS_CONSTRAINT"
+                ]
+              },
+              "statement": {
+                "type": "string",
+                "minLength": 10
+              }
+            }
+          }
+        },
+        "policy_alternatives_compared": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "value_flip_sensitivity_script_path": {
+          "anyOf": [
+            {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "declares_normative_premises": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "explicit_value_premises": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "policy_recommendation_made": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "declares_normative_premises": {
+                "const": true
+              },
+              "explicit_value_premises": {
+                "minItems": 1
+              },
+              "policy_alternatives_compared": {
+                "minItems": 2
+              },
+              "value_flip_sensitivity_script_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coi_and_funding_disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "funding_sources",
+        "declared_conflicts"
+      ],
+      "properties": {
+        "funding_sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "declared_conflicts": {
+          "type": "string",
+          "minLength": 4
+        }
+      }
+    }
+  }
+}

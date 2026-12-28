@@ -1,0 +1,25 @@
+[package]
+name = "openclose-rust-core"
+version = "1.1.0"
+edition = "2021"
+description = "Memory-safe Rust TCB proof checkers (lrat-check, drat-trim-bin) and native cdylib kernels for Plumb."
+
+[lib]
+name = "openclose_rust_core"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "lrat-check"
+path = "src/bin/lrat_check.rs"
+
+[[bin]]
+name = "drat-trim-bin"
+path = "src/bin/drat_trim.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

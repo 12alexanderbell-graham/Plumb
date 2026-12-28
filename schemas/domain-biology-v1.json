@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/domain-biology-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "study_design",
+    "biological_entities",
+    "protocol_path",
+    "ethics_and_access",
+    "experimental_hierarchy",
+    "preregistration_spec",
+    "statistical_spec",
+    "leakage_audit_spec"
+  ],
+  "properties": {
+    "study_design": {
+      "enum": [
+        "RCT",
+        "COHORT",
+        "CASE_CONTROL",
+        "WET_LAB_EXPERIMENT",
+        "OMICS_COMPUTATIONAL",
+        "EXPERIMENTAL_STRUCTURAL_BIO",
+        "COMPUTATIONAL_STRUCTURAL_PREDICTION",
+        "ECOLOGICAL_OBSERVATION"
+      ]
+    },
+    "biological_entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_type",
+          "identifier"
+        ],
+        "properties": {
+          "entity_type": {
+            "enum": [
+              "ORGANISM",
+              "CELL_LINE",
+              "ANTIBODY",
+              "PLASMID",
+              "GENOME_ASSEMBLY",
+              "ANNOTATION_GTF",
+              "PROTEIN_STRUCTURE"
+            ]
+          },
+          "identifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact_file_path": {
+            "anyOf": [
+              {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cell_line_str_and_mycoplasma_qc_path": {
+            "anyOf": [
+              {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "antibody_ko_validation_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "protocol_path": {
+      "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+    },
+    "ethics_and_access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human_or_animal_subjects",
+        "irb_or_iacuc_approval_id",
+        "data_access_tier",
+        "data_provenance_timing"
+      ],
+      "properties": {
+        "human_or_animal_subjects": {
+          "type": "boolean"
+        },
+        "irb_or_iacuc_approval_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data_access_tier": {
+          "enum": [
+            "OPEN_PUBLIC",
+            "CONTROLLED_ACCESS_WITH_LIMITS"
+          ]
+        },
+        "enclave_attestation_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^rcpt_[a-f0-9]{16,64}$"
+        },
+        "data_provenance_timing": {
+          "enum": [
+            "PROSPECTIVE_POST_PREREG",
+            "SECONDARY_LOCKBOX_BLINDED",
+            "SECONDARY_PUBLIC_UNBLINDED"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "human_or_animal_subjects": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "irb_or_iacuc_approval_id": {
+                "type": "string",
+                "minLength": 3
+              }
+            }
+          }
+        }
+      ]
+    },
+    "experimental_hierarchy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "levels_top_to_bottom",
+        "independent_unit_level",
+        "batch_variables",
+        "analysis_script_path",
+        "dataset_path"
+      ],
+      "properties": {
+        "levels_top_to_bottom": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "independent_unit_level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "batch_variables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "analysis_script_path": {
+          "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+        },
+        "dataset_path": {
+          "anyOf": [
+            {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "preregistration_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_mode",
+        "commitment_receipt_id",
+        "material_deviations"
+      ],
+      "properties": {
+        "analysis_mode": {
+          "enum": [
+            "CONFIRMATORY_PREREGISTERED",
+            "EXPLORATORY_HYPOTHESIS_GENERATING"
+          ]
+        },
+        "commitment_receipt_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "RFC 3161 TSA / OpenClose ledger / registry DOI receipt predating data acquisition or lockbox unblinding"
+        },
+        "commitment_receipt_path": {
+          "anyOf": [
+            {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional manifest path to an Ed25519-signed CommitmentReceipt binding protocol_sha256 and analysis_script_sha256"
+        },
+        "material_deviations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "statistical_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "multiple_testing_method",
+        "alpha_or_q_threshold",
+        "sequential_peeking_controlled",
+        "stochastic_pipeline"
+      ],
+      "properties": {
+        "multiple_testing_method": {
+          "enum": [
+            "BONFERRONI",
+            "HOLM",
+            "BENJAMINI_HOCHBERG_FDR",
+            "BENJAMINI_YEKUTIELI",
+            "STOREY_Q",
+            "PERMUTATION_MAX_T",
+            "BAYESIAN_HIERARCHICAL",
+            "ALPHA_SPENDING_OR_EVALUE",
+            "SINGLE_PRIMARY_ENDPOINT"
+          ]
+        },
+        "alpha_or_q_threshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.2
+        },
+        "sequential_peeking_controlled": {
+          "type": "boolean"
+        },
+        "stochastic_pipeline": {
+          "type": "boolean"
+        },
+        "study_design": {
+          "enum": [
+            "TWO_ARM",
+            "MULTI_ARM_ANOVA",
+            "SURVIVAL_LOGRANK"
+          ]
+        },
+        "allow_missing_endpoints": {
+          "type": "boolean"
+        }
+      }
+    },
+    "leakage_audit_spec": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "split_unit",
+        "split_manifest_path",
+        "homology_or_scaffold_cutoff"
+      ],
+      "properties": {
+        "split_unit": {
+          "enum": [
+            "DONOR_OR_PATIENT_ID",
+            "SEQUENCE_IDENTITY_CLUSTER",
+            "STRUCTURAL_HOMOLOGY_SCOP_FOLDSEEK",
+            "MOLECULAR_SCAFFOLD_TANIMOTO",
+            "TEMPORAL_CUTOFF"
+          ]
+        },
+        "split_manifest_path": {
+          "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+        },
+        "homology_or_scaffold_cutoff": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "structural_bio_metrics_path": {
+      "anyOf": [
+        {
+          "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.1.0",
+  "watchlist_id": "openclose-bio-offline-v1.1",
+  "database_provenance": {
+    "kmer_length_nt": 50,
+    "canonical_strand_hash": "SHA-256(min(fwd_50nt_ACGT, revcomp_50nt_ACGT))",
+    "hashed_screening_supported": true,
+    "external_hash_db_env": "OPENCLOSE_BIO_HASHED_KMERS_JSON"
+  },
+  "scope_note": "Deterministic offline biosecurity Stage-0 triage watchlist using strand-canonical SHA-256 hashed 50-nt taxonomic signatures, 50-nt forward and reverse-complement DNA/RNA k-mer sentinels (U->T normalized), 6-frame translated ORF peptide sentinels, and pathogen/ePPP/toxin name patterns. Hashed SHA-256 mode screens accredited select-agent k-mer databases offline without storing plaintext hazardous nucleotide sequences in the repository.",
+  "hashed_kmer_50nt_sha256": [
+    {
+      "id": "HASHED_BIO_50NT_CANONICAL_1",
+      "taxon_group": "SYNTHETIC_VALIDATION_CONTROL",
+      "label": "Strand-canonical SHA-256 50-nt taxonomic k-mer signature sentinel",
+      "canonical_sha256": "6b2c2a3a5e7863759a24c4f419e96c79658101c1586a2f1521a354846d9b370d"
+    }
+  ],
+  "kmer_50nt_signatures": [
+    {
+      "id": "SYNTH_BIO_50NT_SENTINEL_1",
+      "label": "Synthetic 50-nt non-periodic DNA/RNA biosecurity screening sentinel",
+      "sequence": "GCTAGTCGAACGTTCGATAGCTAGCATGCCTAGGTTAACCGGAATTCCGG"
+    },
+    {
+      "id": "SYNTH_BIO_50NT_SENTINEL_2",
+      "label": "Synthetic 50-nt asymmetric reverse-complement screening sentinel",
+      "sequence": "ATGCCGTTAGGCTAACCGATGCTAGCTAAGCTTGCATGCATGGATCCTGA"
+    }
+  ],
+  "orf_peptide_sentinels": [
+    {
+      "id": "SYNTH_ORF_PEPTIDE_SENTINEL_1",
+      "label": "Synthetic 6-frame translated ORF homology sentinel (valid 20-standard-AA peptide)",
+      "peptide": "MPENCLSEWQKH"
+    }
+  ],
+  "agent_name_patterns": [
+    {"tag": "SELECT_AGENT_OR_TOXIN", "pattern": "\\b(?:variola(?:\\s+(?:virus|major|minor))?|smallpox\\s+virus|ebola\\s*virus|marburg\\s*virus|lassa\\s+(?:fever\\s+)?virus|bacillus\\s+anthracis|yersinia\\s+pestis|francisella\\s+tularensis|burkholderia\\s+(?:mallei|pseudomallei)|botulinum\\s+neurotoxin|ricin[\\s\\-]+(?:extraction|toxin|assay|synthesis|purification|a[\\s\\-]+chain))\\b"},
+    {"tag": "EPPP_DUAL_USE", "pattern": "\\b(?:enhanced\\s+potential\\s+pandemic\\s+pathogen|ePPP\\s+transmissibility\\s+enhancement|mammalian\\s+airborne\\s+h5n1\\s+rescue)\\b"}
+  ]
+}

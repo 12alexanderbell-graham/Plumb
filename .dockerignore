@@ -1,0 +1,10 @@
+.git
+.lake
+.venv
+.tools
+rust_core/target
+demos/outputs
+__pycache__
+*.pyc
+.pytest_cache
+.DS_Store

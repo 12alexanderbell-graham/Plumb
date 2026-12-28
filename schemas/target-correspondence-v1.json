@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/target-correspondence-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "correspondence_id",
+    "question_id",
+    "question_revision",
+    "formalization_id",
+    "formalization_revision",
+    "artifact_id",
+    "artifact_record_sha256",
+    "closure_role",
+    "target_revision_match",
+    "auditor_contexts",
+    "blind_restatement_agreement",
+    "quantifier_alignment",
+    "domain_of_validity_alignment",
+    "unit_scale_alignment",
+    "normative_premises_detected",
+    "correspondence_verdict",
+    "mechanical_receipt_ids",
+    "audited_at_utc",
+    "auditor_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "correspondence_id": {
+      "type": "string",
+      "pattern": "^tc_[a-f0-9]{16,64}$"
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^q_[a-f0-9]{16,64}$"
+    },
+    "question_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "formalization_id": {
+      "type": "string",
+      "pattern": "^form_[a-f0-9]{16,64}$"
+    },
+    "formalization_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^art_[a-f0-9]{16,64}$"
+    },
+    "artifact_record_sha256": {
+      "$ref": "openclose-defs-v1.json#/$defs/sha256"
+    },
+    "closure_role": {
+      "$ref": "openclose-defs-v1.json#/$defs/closure_role"
+    },
+    "target_revision_match": {
+      "type": "boolean"
+    },
+    "auditor_contexts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@-]{1,127}$"
+      }
+    },
+    "blind_restatement_agreement": {
+      "enum": [
+        "AGREES_EQUIVALENT",
+        "AGREES_STRONGER",
+        "NARROWER_THAN_BLIND",
+        "DISAGREES",
+        "LOCAL_ONLY_NO_EGRESS_GRANT"
+      ]
+    },
+    "quantifier_alignment": {
+      "enum": [
+        "EXACT",
+        "NARROWED",
+        "WEAKENED",
+        "MISMATCHED"
+      ]
+    },
+    "domain_of_validity_alignment": {
+      "enum": [
+        "EXACT",
+        "RESTRICTED",
+        "MISMATCHED"
+      ]
+    },
+    "unit_scale_alignment": {
+      "enum": [
+        "EXACT",
+        "NOT_APPLICABLE",
+        "MISMATCHED"
+      ]
+    },
+    "normative_premises_detected": {
+      "type": "boolean"
+    },
+    "question_domain_cardinality": {
+      "enum": [
+        "FINITE_BOUNDED",
+        "INFINITE_OR_UNIVERSAL"
+      ]
+    },
+    "correspondence_verdict": {
+      "enum": [
+        "EXACT_MATCH",
+        "VALID_SUBLEMMA",
+        "NARROWED",
+        "MISMATCHED",
+        "PENDING_BOUNDARY_REVIEW"
+      ]
+    },
+    "mechanical_receipt_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^rcpt_[a-f0-9]{16,64}$"
+      }
+    },
+    "audited_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "auditor_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "canonicalization",
+        "key_id",
+        "signed_payload_sha256",
+        "sig_hex"
+      ],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "canonicalization": { "const": "RFC8785-JCS" },
+        "key_id": { "type": "string", "minLength": 1 },
+        "signed_payload_sha256": { "$ref": "openclose-defs-v1.json#/$defs/sha256" },
+        "sig_hex": { "type": "string", "pattern": "^[a-f0-9]{128}$" }
+      }
+    },
+    "secondary_auditor_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "canonicalization",
+        "key_id",
+        "signed_payload_sha256",
+        "sig_hex"
+      ],
+      "properties": {
+        "algorithm": { "const": "Ed25519" },
+        "canonicalization": { "const": "RFC8785-JCS" },
+        "key_id": { "type": "string", "minLength": 1 },
+        "signed_payload_sha256": { "$ref": "openclose-defs-v1.json#/$defs/sha256" },
+        "sig_hex": { "type": "string", "pattern": "^[a-f0-9]{128}$" }
+      }
+    }
+  }
+}

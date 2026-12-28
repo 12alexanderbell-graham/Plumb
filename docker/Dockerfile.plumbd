@@ -1,0 +1,38 @@
+# OpenClose Plumb — Dedicated Privilege-Separated Signing & Ledger Daemon (`openclose-plumbd:v1`)
+# Runs as UID 999 (`plumbd`) with private Docker named volume `/var/lib/plumbd/keys` (0o700)
+# so host-UID worker processes on macOS/Linux have zero filesystem path to private Ed25519 keys.
+FROM openclose-plumb-sandbox:v1
+
+USER root
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        bubblewrap \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir \
+        cryptography==44.0.2 \
+        jsonschema==4.23.0 \
+        referencing==0.35.1
+
+RUN useradd -m -u 999 -s /usr/sbin/nologin plumbd \
+    && mkdir -p /opt/plumb /var/lib/plumbd/keys /var/lib/plumbd/store /var/lib/plumbd/.plumbd_kms_secrets \
+    && chown -R plumbd:plumbd /var/lib/plumbd \
+    && chmod 0700 /var/lib/plumbd/keys /var/lib/plumbd/.plumbd_kms_secrets
+
+COPY pyproject.toml requirements.lock lean-toolchain lakefile.toml lake-manifest.json /opt/plumb/
+COPY plumb_engine /opt/plumb/plumb_engine
+COPY engines /opt/plumb/engines
+COPY schemas /opt/plumb/schemas
+COPY watchlists /opt/plumb/watchlists
+
+ENV PYTHONPATH=/opt/plumb \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    OPENCLOSE_PREFER_OCI=0 \
+    OPENCLOSE_KMS_SECRETS_DIR=/var/lib/plumbd/keys/.kms_wrap
+
+USER plumbd
+WORKDIR /opt/plumb
+EXPOSE 8788
+
+ENTRYPOINT ["python3", "-m", "plumb_engine.service", "--store-dir", "/var/lib/plumbd/store", "--key-dir", "/var/lib/plumbd/keys", "--port", "8788", "--envelope-kms"]
+CMD ["--host", "127.0.0.1"]

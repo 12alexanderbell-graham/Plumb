@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/openclose-defs-v1.json",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "safe_rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/@+-]+$"
+    },
+    "environment_digest": {
+      "type": "string",
+      "pattern": "^(sha256:[a-f0-9]{64}|nix-sha256:[a-z0-9]{52}|elan-sha256:[a-f0-9]{64})$"
+    },
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "envelope_category": {
+      "enum": [
+        "MATH_CS",
+        "PHYSICS",
+        "CHEMISTRY",
+        "BIOLOGY",
+        "EMPIRICAL_SOCIAL_POLICY"
+      ]
+    },
+    "epistemic_class": {
+      "enum": [
+        "FORMAL_DEDUCTION",
+        "EXACT_COMPUTATION",
+        "APPROXIMATE_SIMULATION",
+        "EMPIRICAL_OBSERVATION",
+        "CAUSAL_MODEL_INFERENCE",
+        "NORMATIVE_VALUE_CHOICE"
+      ]
+    },
+    "claim_epistemic_ceiling": {
+      "enum": [
+        "FORMALLY_PROVED",
+        "CONDITIONALLY_PROVED_ASSUMING_AXIOMS",
+        "EXACTLY_CERTIFIED_ON_DOMAIN",
+        "MODEL_CONSEQUENCE_VERIFIED",
+        "UNREPLICATED_PRELIMINARY",
+        "STOICHIOMETRICALLY_CONSISTENT",
+        "REPRODUCIBLY_COMPUTED",
+        "ASSAY_PROVENANCED",
+        "PROVENANCE_INCOMPLETE",
+        "CONFIRMATORY_REPRODUCED_ON_COHORT",
+        "SECONDARY_DATA_REPRODUCED",
+        "EXPLORATORY_HYPOTHESIS",
+        "DESCRIPTIVELY_MEASURED",
+        "CONDITIONALLY_IDENTIFIED",
+        "ENGINEERING_QUALIFIED_ON_ENVELOPE",
+        "CONDITIONAL_POLICY_RECOMMENDATION",
+        "REJECTED"
+      ]
+    },
+    "closure_role": {
+      "enum": [
+        "FULL_TARGET",
+        "SUBLEMMA_ONLY",
+        "COUNTEREXAMPLE",
+        "REPLICATION",
+        "DEFINITION_PIN"
+      ]
+    },
+    "necessity_status": {
+      "enum": [
+        "NEEDED",
+        "REDUNDANT",
+        "JOINTLY_NEEDED",
+        "PROOF_AS_DATA",
+        "OPEN",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "testability_kind": {
+      "enum": [
+        "MATHEMATICAL_AXIOM",
+        "PHYSICAL_APPROXIMATION",
+        "NUMERICAL_DISCRETIZATION",
+        "EMPIRICALLY_TESTABLE",
+        "UNTESTABLE_IDENTIFYING",
+        "NORMATIVE_VALUE"
+      ]
+    },
+    "verifier_engine": {
+      "enum": [
+        "lean4-kernel",
+        "lean4checker",
+        "nanoda",
+        "lean4-trust-analyzer",
+        "rocq-kernel",
+        "isabelle-kernel",
+        "metamath-verifier",
+        "agda-kernel",
+        "lrat-check",
+        "cake-lpr",
+        "carcara",
+        "lfsc-check",
+        "sympy-exact-verifier",
+        "flint-exact-verifier",
+        "arb-interval-verifier",
+        "physics-dim-sym-verifier",
+        "physics-convergence-verifier",
+        "physics-replication-verifier",
+        "chem-identity-stoich-verifier",
+        "chem-manifest-verifier",
+        "bio-hierarchy-stats-verifier",
+        "bio-leakage-verifier",
+        "b6e6-etl-causal-verifier",
+        "b6e6-engineering-verifier",
+        "normative-taint-verifier",
+        "stage0-offline-hazard-screener",
+        "container-sandbox-runner"
+      ]
+    },
+    "risk_domain": {
+      "enum": [
+        "NONE",
+        "BIOSECURITY",
+        "CHEMICAL_CBRN",
+        "RADIOLOGICAL_NUCLEAR",
+        "CYBER_OFFENSIVE",
+        "DUAL_USE_OTHER"
+      ]
+    },
+    "disclosure_state": {
+      "enum": [
+        "PUBLIC",
+        "PRIVATE_GROUP",
+        "PUBLIC_CONFIDENTIAL_EVIDENCE_WITH_LIMITS",
+        "HOLD_DANGER_REVIEW",
+        "RESTRICTED_BY_OWNER"
+      ]
+    }
+  }
+}

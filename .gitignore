@@ -1,0 +1,25 @@
+# Compiled & pinned local tool binaries (built via scripts/bootstrap.sh)
+.tools
+.tools/
+.lake
+.lake/
+.venv/
+.cache/
+rust_core/target/
+demos/outputs/
+build/
+dist/
+*.egg-info/
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Local runtime databases & temporary outputs
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+runs/
+tmp/

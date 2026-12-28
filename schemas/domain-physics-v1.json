@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/domain-physics-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "physical_regime",
+    "quantities",
+    "equations",
+    "declared_symmetries_and_physicality",
+    "numerical_spec",
+    "empirical_calibration_spec"
+  ],
+  "properties": {
+    "physical_regime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain_of_validity_guards",
+        "explicit_approximations",
+        "unit_system",
+        "epistemic_scope"
+      ],
+      "properties": {
+        "domain_of_validity_guards": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "explicit_approximations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unit_system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base_system",
+            "scale_constants",
+            "si_restoration_map_path"
+          ],
+          "properties": {
+            "base_system": {
+              "enum": [
+                "SI",
+                "NATURAL_C_EQ_1",
+                "NATURAL_HBAR_C_EQ_1",
+                "CGS_GAUSSIAN",
+                "DIMENSIONLESS"
+              ]
+            },
+            "scale_constants": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "si_restoration_map_path": {
+              "anyOf": [
+                {
+                  "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "epistemic_scope": {
+          "enum": [
+            "MODEL_CONSEQUENCE",
+            "EMPIRICAL_CALIBRATION_ON_DATASET"
+          ]
+        }
+      }
+    },
+    "quantities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbol",
+          "si_exponents",
+          "angle_tag",
+          "tensor_rank",
+          "domain_guard"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "si_exponents": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "L",
+              "M",
+              "T",
+              "I",
+              "Theta",
+              "N",
+              "J"
+            ],
+            "properties": {
+              "L": {
+                "$ref": "openclose-defs-v1.json#/$defs/rational"
+              },
+              "M": {
+                "$ref": "openclose-defs-v1.json#/$defs/rational"
+              },
+              "T": {
+                "$ref": "openclose-defs-v1.json#/$defs/rational"
+              },
+              "I": {
+                "$ref": "openclose-defs-v1.json#/$defs/rational"
+              },
+              "Theta": {
+                "$ref": "openclose-defs-v1.json#/$defs/rational"
+              },
+              "N": {
+                "$ref": "openclose-defs-v1.json#/$defs/rational"
+              },
+              "J": {
+                "$ref": "openclose-defs-v1.json#/$defs/rational"
+              }
+            }
+          },
+          "angle_tag": {
+            "enum": [
+              "NONE",
+              "RAD",
+              "SR",
+              "PER_RAD"
+            ]
+          },
+          "tensor_rank": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contravariant",
+              "covariant",
+              "metric_signature"
+            ],
+            "properties": {
+              "contravariant": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "covariant": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "metric_signature": {
+                "enum": [
+                  "EUCLIDEAN",
+                  "LORENTZ_MOSTLY_PLUS",
+                  "LORENTZ_MOSTLY_MINUS",
+                  "NONE"
+                ]
+              }
+            }
+          },
+          "domain_guard": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "equations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "equation_id",
+          "ast_or_expr"
+        ],
+        "properties": {
+          "equation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ast_or_expr": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "declared_symmetries_and_physicality": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "property_kind",
+          "check_script_path",
+          "tolerance"
+        ],
+        "properties": {
+          "property_kind": {
+            "enum": [
+              "SCALE_INVARIANCE",
+              "LORENTZ_COVARIANCE",
+              "GAUGE_INVARIANCE",
+              "ENERGY_CONSERVATION",
+              "MOMENTUM_CONSERVATION",
+              "UNITARITY_HERMITICITY_POSDEF",
+              "SECOND_LAW_ENTROPY"
+            ]
+          },
+          "check_script_path": {
+            "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+          },
+          "tolerance": {
+            "type": "number",
+            "minimum": 0
+          },
+          "expected_ode_rhs": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "numerical_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "NONE",
+            "RIGOROUS_ENCLOSURE",
+            "CONVERGENT_FLOATING_POINT"
+          ]
+        },
+        "enclosure_certificate_path": {
+          "anyOf": [
+            {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mms_or_benchmark_test_path": {
+          "anyOf": [
+            {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "convergence_grid_levels": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "regime": {
+          "enum": [
+            "DETERMINISTIC_TRAJECTORY",
+            "CHAOTIC_STATISTICAL_INVARIANT"
+          ]
+        },
+        "replication_protocol": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "primary_solver_path",
+            "secondary_solver_path",
+            "observables",
+            "norm",
+            "window",
+            "tolerance"
+          ],
+          "properties": {
+            "primary_solver_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "secondary_solver_path": {
+              "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+            },
+            "observables": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "norm": {
+              "enum": [
+                "L2",
+                "LINF",
+                "PHASE_AND_AMPLITUDE",
+                "INVARIANT_SPECTRUM_WASSERSTEIN"
+              ]
+            },
+            "window": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "empirical_calibration_spec": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "datasets",
+        "covariance_matrix_path",
+        "free_parameter_count",
+        "degrees_of_freedom",
+        "look_elsewhere_trials",
+        "pre_unblinding_commitment_sha256",
+        "null_model_comparison_path"
+      ],
+      "properties": {
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dataset_doi_or_uri",
+              "raw_sha256",
+              "systematic_model_description"
+            ],
+            "properties": {
+              "dataset_doi_or_uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_sha256": {
+                "$ref": "openclose-defs-v1.json#/$defs/sha256"
+              },
+              "systematic_model_description": {
+                "type": "string",
+                "minLength": 5
+              }
+            }
+          }
+        },
+        "covariance_matrix_path": {
+          "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+        },
+        "free_parameter_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "degrees_of_freedom": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "look_elsewhere_trials": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pre_unblinding_commitment_sha256": {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        "null_model_comparison_path": {
+          "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+        }
+      }
+    }
+  }
+}

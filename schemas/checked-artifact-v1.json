@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openclose.science/schemas/checked-artifact-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_id",
+    "question_id",
+    "question_revision",
+    "formalization_id",
+    "formalization_revision",
+    "envelope_category",
+    "sub_envelope",
+    "epistemic_classes",
+    "closure_role",
+    "artifact_manifest",
+    "assumptions_ledger",
+    "support_sets",
+    "domain_input"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^art_[a-f0-9]{16,64}$"
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^q_[a-f0-9]{16,64}$"
+    },
+    "question_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "formalization_id": {
+      "type": "string",
+      "pattern": "^form_[a-f0-9]{16,64}$"
+    },
+    "formalization_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "envelope_category": {
+      "$ref": "openclose-defs-v1.json#/$defs/envelope_category"
+    },
+    "sub_envelope": {
+      "enum": [
+        "MATH_CS_1A",
+        "MATH_CS_1B",
+        "PHYSICS",
+        "CHEMISTRY",
+        "BIOLOGY",
+        "EMPIRICAL_SOCIAL_POLICY"
+      ]
+    },
+    "epistemic_classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "openclose-defs-v1.json#/$defs/epistemic_class"
+      }
+    },
+    "closure_role": {
+      "$ref": "openclose-defs-v1.json#/$defs/closure_role"
+    },
+    "artifact_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "content_sha256",
+        "files",
+        "toolchain_locks",
+        "environment_digest"
+      ],
+      "properties": {
+        "content_sha256": {
+          "$ref": "openclose-defs-v1.json#/$defs/sha256"
+        },
+        "git_origin_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "git_commit_sha": {
+          "$ref": "openclose-defs-v1.json#/$defs/git_commit"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "role"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "openclose-defs-v1.json#/$defs/safe_rel_path"
+              },
+              "sha256": {
+                "$ref": "openclose-defs-v1.json#/$defs/sha256"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1073741824
+              },
+              "role": {
+                "enum": [
+                  "proof",
+                  "certificate",
+                  "code",
+                  "dataset",
+                  "protocol",
+                  "manifest",
+                  "witness",
+                  "geometry",
+                  "spectrum",
+                  "sequence",
+                  "fmea"
+                ]
+              }
+            }
+          }
+        },
+        "toolchain_locks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "engine_name",
+              "engine_version",
+              "dependency_lock_sha256"
+            ],
+            "properties": {
+              "engine_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.\\-:/]+$"
+              },
+              "engine_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_.\\-:+/]+$"
+              },
+              "dependency_lock_sha256": {
+                "$ref": "openclose-defs-v1.json#/$defs/sha256"
+              }
+            }
+          }
+        },
+        "environment_digest": {
+          "$ref": "openclose-defs-v1.json#/$defs/environment_digest"
+        }
+      }
+    },
+    "assumptions_ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assumption_id",
+          "epistemic_class",
+          "statement",
+          "testability"
+        ],
+        "properties": {
+          "assumption_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.\\-:/]+$"
+          },
+          "epistemic_class": {
+            "$ref": "openclose-defs-v1.json#/$defs/epistemic_class"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 5
+          },
+          "testability": {
+            "$ref": "openclose-defs-v1.json#/$defs/testability_kind"
+          }
+        }
+      }
+    },
+    "support_sets": {
+      "type": "array",
+      "description": "AND-OR hypergraph: artifact is supported if >= 1 support_set has ALL its edges intact and root-cause disjoint from invalidations",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "support_set_id",
+          "edges"
+        ],
+        "properties": {
+          "support_set_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.\\-:/]+$"
+          },
+          "edges": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "upstream_id",
+                "upstream_type",
+                "upstream_revision",
+                "dependency_kind"
+              ],
+              "properties": {
+                "upstream_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9_.\\-:/]+$"
+                },
+                "upstream_type": {
+                  "enum": [
+                    "OriginalQuestion",
+                    "Formalization",
+                    "CheckedArtifact",
+                    "Dataset",
+                    "Toolchain"
+                  ]
+                },
+                "upstream_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "dependency_kind": {
+                  "enum": [
+                    "LOGICAL_SUPPORT",
+                    "DATA_DERIVATION",
+                    "CONTENT_EMBEDDING",
+                    "TOOLCHAIN"
+                  ]
+                }
+              },
+              "if": {
+                "properties": {
+                  "dependency_kind": {
+                    "const": "TOOLCHAIN"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "upstream_type": {
+                    "const": "Toolchain"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "domain_input": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sub_envelope": {
+            "const": "MATH_CS_1A"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope_category": {
+            "const": "MATH_CS"
+          },
+          "domain_input": {
+            "$ref": "domain-math-1a-v1.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sub_envelope": {
+            "const": "MATH_CS_1B"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope_category": {
+            "const": "MATH_CS"
+          },
+          "domain_input": {
+            "$ref": "domain-math-1b-v1.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sub_envelope": {
+            "const": "PHYSICS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope_category": {
+            "const": "PHYSICS"
+          },
+          "domain_input": {
+            "$ref": "domain-physics-v1.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sub_envelope": {
+            "const": "CHEMISTRY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope_category": {
+            "const": "CHEMISTRY"
+          },
+          "domain_input": {
+            "$ref": "domain-chemistry-v1.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sub_envelope": {
+            "const": "BIOLOGY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope_category": {
+            "const": "BIOLOGY"
+          },
+          "domain_input": {
+            "$ref": "domain-biology-v1.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sub_envelope": {
+            "const": "EMPIRICAL_SOCIAL_POLICY"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "envelope_category": {
+            "const": "EMPIRICAL_SOCIAL_POLICY"
+          },
+          "domain_input": {
+            "$ref": "domain-b6e6-v1.json"
+          }
+        }
+      }
+    }
+  ]
+}
